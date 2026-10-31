@@ -25,9 +25,9 @@
   [1 0 x
    0 1 y])
 
-(defn scale [s]
-  [s 0 0
-   0 s 0])
+(defn scale [x y]
+  [x 0 0
+   0 y 0])
 
 (defn rotate [theta]
   [(math/cos theta) (- (math/sin theta)) 0

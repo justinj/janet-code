@@ -1,26 +1,28 @@
-(defn machine/new [rules]
+(defn new [rules &named min max]
+  (default min 0)
+  (default max 0)
   @{:cells @{0 0}
     :state :a
     :head 0
-    :min 0
-    :max 0
+    :min min
+    :max max
     :rules rules})
 
-(defn machine/set [machine cell value]
+(defn set-cell [machine cell value]
   (put (machine :cells) cell value)
   (when (< cell (machine :min))
     (put machine :min cell))
   (when (> cell (machine :max))
     (put machine :max cell)))
 
-(defn machine/move-head [machine direction]
+(defn move-head [machine direction]
   (case direction
     :left (put machine :head (dec (machine :head)))
     :right (put machine :head (inc (machine :head))))
   (put machine :min (min (machine :head) (machine :min)))
   (put machine :max (max (machine :head) (machine :max))))
 
-(defn machine/step [machine]
+(defn step [machine]
   (let [{:rules rules
          :head head
          :cells cells
@@ -31,12 +33,12 @@
     (if (= new-state :halt)
       false
       (do
-        (machine/set machine head write)
-        (machine/move-head machine dir)
+        (set-cell machine head write)
+        (move-head machine dir)
         (put machine :state new-state)
         true))))
 
-(defn machine/str [machine]
+(defn str [machine]
   (let [lo (machine :min)
         hi (machine :max)]
     (do
@@ -53,16 +55,16 @@
       out)))
 
 (def t
-  (machine/new
+  (new
     {:a [[1 :right :b] [1 :left :b]]
      :b [[1 :left :a] [0 :left :c]]
      :c [[1 :right :halt] [1 :left :d]]
      :d [[1 :right :d] [0 :right :a]]}))
-
-(var steps 1)
-(print (machine/str t))
-(while (machine/step t)
-  (++ steps)
-  (print (machine/str t)))
-
-(printf "halted after %d steps" steps)
+#
+# (var steps 1)
+# (print (str t))
+# (while (step t)
+#   (++ steps)
+#   (print (str t)))
+#
+# (printf "halted after %d steps" steps)
