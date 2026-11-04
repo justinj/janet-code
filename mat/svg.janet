@@ -105,7 +105,6 @@
              :stroke stroke
              :fill fill)))
 
-
 (defn push [svg]
   (stack/push (svg :stack))
   svg)
@@ -117,6 +116,8 @@
 (def translated matrix/translate)
 (def scaled matrix/scale)
 (def rotated matrix/rotate)
+(def id matrix/id)
+(def compose stack/compose)
 
 (defn with-transformation [svg mat f]
   (push svg)
@@ -125,11 +126,11 @@
   (pop svg))
 
 (defmacro transformed [svg transformations & forms]
-  ~(with-transformation
+  ~(,with-transformation
      ,svg
-     (compose ;transformations)
+     (,stack/compose ,;transformations)
      (fn []
-       ;forms)))
+       ,;forms)))
 
 (defn translate [svg x y]
   (stack/translate (svg :stack) x y)

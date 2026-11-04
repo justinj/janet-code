@@ -25,7 +25,8 @@
   [1 0 x
    0 1 y])
 
-(defn scale [x y]
+(defn scale [x &opt y]
+  (default y x)
   [x 0 0
    0 y 0])
 
