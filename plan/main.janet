@@ -13,10 +13,6 @@
     ['scan rel] (rel :rows)
     ['select rel p] (run rel)))
 
-(defn eval-expr [row expr]
-  (match expr
-    [
-
 (defn scan [rel]
   ~(scan ,rel))
 
