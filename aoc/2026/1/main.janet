@@ -1,4 +1,14 @@
-(defn solve [input sorter]
+(defn top-k [xs k lt?]
+  "Return the k smallest elements in xs according to lt?."
+  (def result (array ;(slice xs 0 k)))
+  (sort result lt?)
+  (each x (slice xs k)
+    (when (lt? x (last result))
+      (put result (dec (length result)) x)
+      (sort result lt?)))
+  result)
+
+(defn solve [input lt?]
   (def nums (->> input
                   string/trim
                   (string/split "\n")
@@ -8,9 +18,10 @@
   (each n nums
     (update tally n |(inc (or $ 0))))
 
-  (def counts (pairs tally))
-  (sort counts |(sorter ($0 1) ($1 1)))
-  (apply * (map first (slice counts 0 3))))
+  (def best
+    (top-k (pairs tally) 3 |(lt? ($0 1) ($1 1))))
+
+  (* ;(map first best)))
 
 (defn part-1 [input] (solve input >))
 (defn part-2 [input] (solve input <))
