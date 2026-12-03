@@ -19,7 +19,6 @@
 
   (var num-squares 0)
   (loop [[x y] :keys tree?
-         :when (tree? [x y])
          dx :range [1 (min (- width x) (- height y))]
          dy :range [0 (if part-2? (- height y) 1)]
          :when (tree? [(+ x dx) (+ y dy)])
