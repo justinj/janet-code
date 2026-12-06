@@ -11,7 +11,7 @@
        (map scan-number ts)])
       lines))
 
-(defn graph [parsed]
+(defn make-graph [parsed]
   (def tab @{})
   (each [from ns] parsed
     (each n ns
@@ -44,7 +44,7 @@
 (defn part-1 [input]
   "The center of the grid is the light which is equidistant from every
   corner."
-  (def g (graph (parse-input input)))
+  (def g (make-graph (parse-input input)))
   (def corner-dists
     (map |(distances $ g) (corners g)))
   (label done
@@ -80,29 +80,29 @@
   (def circles (map (fn [[pt r]] (manhattan-circle pt r)) known-dists))
   (intersect-all circles))
 
-(defn try-learn [g desired known]
-  (def locs (possible-locations g desired known))
-  (if (one? (length locs)) (locs 0) nil))
-
+(defn position-of [g desired known]
+  "Returns the position of desired in g based on known, or nil if it's
+  ambiguous."
+  (or (known desired)
+      (let [locs (possible-locations g desired known)]
+        (when (one? (length locs))
+          (put known desired (locs 0))
+          (locs 0)))))
 
 (defn part-2 [input desired known]
+  # Convert to a table.
   (def known (merge known))
-  (def g (graph (parse-input input)))
-  # Try to grow our set of known-verts
-  (label
-    done
-    (while (not (has-key? known desired))
-      (for i 1 (inc (length g))
-        (unless (has-key? known i)
-          # Try to learn to location of i.
-          (def locs (possible-locations g i known))
-          (when (one? (length locs))
-            (put known i (first locs))
-            # Now attempt to learn desired.
-            ))
-        (when-let [target (try-learn g desired known)]
-                      (return done target))
-      ))))
+  (def graph (make-graph (parse-input input)))
+
+  (while (not (position-of graph desired known))
+    # If we don't yet known the location of desired, we must try to learn some
+    # other light's location.
+    (loop [i :range-to [1 (length graph)]
+           # We want to loop until we get a new fact. That is, position-of
+           # teaches us something that was not immediately in known.
+           :unless (has-key? known i)
+           :until (position-of graph i known)]))
+  (position-of graph desired known))
 
 (assert (= [12 22]
            (part-2 sample 7 {1 [11 20]
