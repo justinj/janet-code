@@ -94,14 +94,14 @@
   (def known (merge known))
   (def graph (make-graph (parse-input input)))
 
-  (while (not (position-of graph desired known))
-    # If we don't yet known the location of desired, we must try to learn some
-    # other light's location.
-    (loop [i :range-to [1 (length graph)]
-           # We want to loop until we get a new fact. That is, position-of
-           # teaches us something that was not immediately in known.
-           :unless (has-key? known i)
-           :until (position-of graph i known)]))
+  (loop [_ :iterate (not (position-of graph desired known))
+         # If we don't yet known the location of desired, we must try to
+         # learn some other light's location.
+         i :range-to [1 (length graph)]
+         # We want to loop until we get a new fact. That is, position-of
+         # teaches us something that was not immediately in known.
+         :unless (has-key? known i)
+         :until (position-of graph i known)])
   (position-of graph desired known))
 
 (assert (= [12 22]
